@@ -1,1 +1,1 @@
-Welcome to the PAPER wiki!
+PAPER exposes new [functions]() and [events]() to be used in Skyrim's Papyrus scripting language. See the pages on the right-hand side for documentation on these functions and events.
