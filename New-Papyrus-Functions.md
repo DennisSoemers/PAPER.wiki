@@ -6,6 +6,7 @@ import PAPER_SKSEFunctions
 
 ## Table of Contents
 * [Resources](#resources)
+* [Other](#other)
 
 ## Resources
 
@@ -37,3 +38,17 @@ if (ResourceExists("/meshes/Magic/ParalyzeTargetFX.nif"))
     ; This may or may not run depending on whether the file exists as loose file.
 endIf
 ```
+
+## Other
+
+The following functions are miscellaneous functions that do not fit into any of the particular categories used above.
+
+---
+
+```papyrus
+int[] Function GetPaperVersion() global native
+```
+
+- This function returns an array with three entries, representing the currently-loaded version of the PAPER plugin.
+  - The first entry is the MAJOR version, the second MINOR, and the third PATCH.
+- May be used to check whether the user has a correct version installed if your mod requires a certain minimum version.
