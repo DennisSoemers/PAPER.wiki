@@ -24,3 +24,4 @@ Event OnImpact(ObjectReference akAggressor, Form akSource, Projectile akProjecti
   - It does not trigger for Touch or Self-cast spells (because I would typically not associate those with someone receiving an "impact").
   - It does not trigger for spells that are not hostile.
 - All the parameters have the same meaning as in [the normal OnHit event](https://www.creationkit.com/index.php?title=OnHit_-_ObjectReference).
+- Included as of version 1.0.0.
