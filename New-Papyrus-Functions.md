@@ -73,6 +73,7 @@ ColorForm[] Function GetWarpaintColors(ActorBase akActorBase) global native
 - Will often return a 0-length array, i.e. for actors on which no warpaints are detected.
 - If an actor has any warpaints at all, it will usually just be one. But having multiple different warpaints with different colors is technically possible, which is why an array is returned.
 - Usually, the color(s) returned will be slightly different from how the warpaint looks in-game: this is because the color that we end up seeing in-game may also get affected by the lightness/darkness of the warpaint texture and/or the face texture.
+- Does not check for RaceMenu overlays.
 - Included as of version 2.1.0.
 
 ---
