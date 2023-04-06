@@ -11,6 +11,11 @@ import PAPER_SKSEFunctions
 * [ActorBase](#actorbase)
   * [GetWarpaintColors](#getwarpaintcolors)
 * [Inventory Events](#inventory-events)
+  * [GetInventoryEventFilterIndices](#getinventoryeventfilterindices)
+  * [UpdateInventoryEventFilterIndices](#updateinventoryeventfilterindices)
+  * [ApplyInventoryEventFilterToForms](#applyinventoryeventfiltertoforms)
+  * [ApplyInventoryEventFilterToInts](#applyinventoryeventfiltertoints)
+  * [ApplyInventoryEventFilterToObjs](#applyinventoryeventfiltertoobjs)
 * [Other](#other)
   * [GetPaperVersion](#getpaperversion)
 
