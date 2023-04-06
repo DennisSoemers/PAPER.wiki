@@ -112,6 +112,73 @@ Event OnBatchItemsAdded(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[
 - **Note**: for some NPCs (if they have a script with the event), it appears that the event can get called when the NPC first gets loaded (on game or cell load). I am not sure whether or not this also happens with the game's regular `OnItemAdded` event. Anyway, it is good to be aware of.
 - Included as of version 2.2.0.
 
+**Example 1:** the following example shows a first, basic example of two script implementations that are functionally equivalent, but where the second is less likely to overburden the game's scripting engine because it uses the new event instead of the game's regular event.
+
+```papyrus
+
+; This would be a normal implementation, but is likely to cause stack dumps and dramatically reduce the
+; performance of the game's scripting engine when looting a huge number of items at once.
+Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+    DoSomething(akBaseItem, aiItemCount, akSourceContainer)
+EndEvent
+
+; Using the following event (INSTEAD of the one above, not in addition to it) is functionally equivalent,
+; but this will not cause issues for the game's scripting engine.
+Event OnBatchItemsAdded(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akSourceContainers)
+    int i = 0
+    While (i < akBaseItems.Length)
+        DoSomething(akBaseItems[i], aiItemCounts[i], akSourceContainers[i])
+        i = i + 1
+    EndWhile
+EndEvent
+```
+
+**Example 2:** this second, more advanced example uses filters to further improve performance. In cases where the game's regular event is used, this can already often help a lot to reduce the risks of overburdening the scripting engine, but the risk is not entirely eliminated.
+
+```papyrus
+
+State SomeState
+
+; Regardless of which event we decide to use down below to process added items, it is always good to add
+; one or more filters (if appropriate)
+Form Property SomeFormFilter auto
+FormList Property SomeFormListFilter auto
+
+Event OnBeginState()
+    AddInventoryEventFilter(SomeFormFilter)
+    AddInventoryEventFilter(SomeFormListFilter)
+EndEvent
+
+; This would be a normal implementation, but is likely to cause stack dumps and dramatically reduce the
+; performance of the game's scripting engine when looting a huge number of items at once.
+Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
+    DoSomething(akBaseItem, aiItemCount, akSourceContainer)
+EndEvent
+
+; Using the following event (INSTEAD of the one above, not in addition to it) is functionally equivalent,
+; but this will not cause issues for the game's scripting engine.
+Event OnBatchItemsAdded(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akSourceContainers)
+    If (akBaseItems.Length > 1)
+        ; If we have more than one item, the arrays we got may include items
+        ; that don't match our filters. We can correct for that here.
+        int[] keepIndices = PAPER_SKSEFunctions.GetInventoryEventFilterIndices(akBaseItems, SomeFormFilter)
+        keepIndices = PAPER_SKSEFunctions.UpdateInventoryEventFilterIndices(akBaseItems, SomeFormListFilter, keepIndices)
+
+        akBaseItems = PAPER_SKSEFunctions.ApplyInventoryEventFilterToForms(keepIndices, akBaseItems)
+	aiItemCounts = PAPER_SKSEFunctions.ApplyInventoryEventFilterToInts(keepIndices, aiItemCounts)
+	akSourceContainers = PAPER_SKSEFunctions.ApplyInventoryEventFilterToObjs(keepIndices, akSourceContainers)
+    EndIf
+
+    int i = 0
+    While (i < akBaseItems.Length)
+        DoSomething(akBaseItems[i], aiItemCounts[i], akSourceContainers[i])
+        i = i + 1
+    EndWhile
+EndEvent
+
+EndState
+```
+
 ### OnBatchItemsRemoved
 
 ```papyrus
@@ -129,3 +196,70 @@ Event OnBatchItemsRemoved(Form[] akBaseItems, Int[] aiItemCounts, ObjectReferenc
 - This event **partially** respects filters defined using [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference). If a batch of removed items does not contain include any items that match the filters, the event will not run. However, if a batch of removed items contains even just a single item that matches the filters, the event will be called and the **entire batch** will be passed into the event. 
 - Because, in practice, the vast majority of (potential) event calls are for only a single removed item, **it is still very much worthwhile to use any appropriate filters**.
 - Included as of version 2.2.0.
+
+**Example 1:** the following example shows a first, basic example of two script implementations that are functionally equivalent, but where the second is less likely to overburden the game's scripting engine because it uses the new event instead of the game's regular event.
+
+```papyrus
+
+; This would be a normal implementation, but is likely to cause stack dumps and dramatically reduce the
+; performance of the game's scripting engine when losing a huge number of items at once.
+Event OnItemRemoved(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
+    DoSomething(akBaseItem, aiItemCount, akDestContainer)
+EndEvent
+
+; Using the following event (INSTEAD of the one above, not in addition to it) is functionally equivalent,
+; but this will not cause issues for the game's scripting engine.
+Event OnBatchItemsRemoved(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akDestContainers)
+    int i = 0
+    While (i < akBaseItems.Length)
+        DoSomething(akBaseItems[i], aiItemCounts[i], akDestContainers[i])
+        i = i + 1
+    EndWhile
+EndEvent
+```
+
+**Example 2:** this second, more advanced example uses filters to further improve performance. In cases where the game's regular event is used, this can already often help a lot to reduce the risks of overburdening the scripting engine, but the risk is not entirely eliminated.
+
+```papyrus
+
+State SomeState
+
+; Regardless of which event we decide to use down below to process added items, it is always good to add
+; one or more filters (if appropriate)
+Form Property SomeFormFilter auto
+FormList Property SomeFormListFilter auto
+
+Event OnBeginState()
+    AddInventoryEventFilter(SomeFormFilter)
+    AddInventoryEventFilter(SomeFormListFilter)
+EndEvent
+
+; This would be a normal implementation, but is likely to cause stack dumps and dramatically reduce the
+; performance of the game's scripting engine when losing a huge number of items at once.
+Event OnItemRemoved(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer)
+    DoSomething(akBaseItem, aiItemCount, akDestContainer)
+EndEvent
+
+; Using the following event (INSTEAD of the one above, not in addition to it) is functionally equivalent,
+; but this will not cause issues for the game's scripting engine.
+Event OnBatchItemsRemoved(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akDestContainers)
+    If (akBaseItems.Length > 1)
+        ; If we have more than one item, the arrays we got may include items
+        ; that don't match our filters. We can correct for that here.
+        int[] keepIndices = PAPER_SKSEFunctions.GetInventoryEventFilterIndices(akBaseItems, SomeFormFilter)
+        keepIndices = PAPER_SKSEFunctions.UpdateInventoryEventFilterIndices(akBaseItems, SomeFormListFilter, keepIndices)
+
+        akBaseItems = PAPER_SKSEFunctions.ApplyInventoryEventFilterToForms(keepIndices, akBaseItems)
+	aiItemCounts = PAPER_SKSEFunctions.ApplyInventoryEventFilterToInts(keepIndices, aiItemCounts)
+	akDestContainers = PAPER_SKSEFunctions.ApplyInventoryEventFilterToObjs(keepIndices, akDestContainers)
+    EndIf
+
+    int i = 0
+    While (i < akBaseItems.Length)
+        DoSomething(akBaseItems[i], aiItemCounts[i], akDestContainers[i])
+        i = i + 1
+    EndWhile
+EndEvent
+
+EndState
+```
