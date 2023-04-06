@@ -106,7 +106,7 @@ int[] Function UpdateInventoryEventFilterIndices(Form[] akEventItems, Form akFil
 ```
 
 - Given a list of base objects (the first parameter), a filter (the second parameter), and an array of indices, returns an updated array of indices of base objects that match the filter.
-- Meant to be used, in combination with the above function and the threefunctions below, inside [`OnBatchItemsAdded`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsadded) or[`OnBatchItemsRemoved`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsremoved) events.
+- Meant to be used, in combination with the above function and the three functions below, inside [`OnBatchItemsAdded`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsadded) or[`OnBatchItemsRemoved`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsremoved) events.
 - The filter may either be the Form for an item, or a FormList, exactly as in [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference).
 - The `aiIndices` parameter should normally be an array of indices that was returned by a previous `GetInventoryEventFilterIndices()` or `UpdateInventoryEventFilterIndices()` call. This allows us to apply multiple filters in sequence, analogous to a combination of filters from multiple subsequent [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference) calls.
 - Included as of version 2.2.0.
