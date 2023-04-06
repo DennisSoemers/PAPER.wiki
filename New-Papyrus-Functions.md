@@ -10,6 +10,7 @@ import PAPER_SKSEFunctions
   * [GetInstalledResources](#getinstalledresources)
 * [ActorBase](#actorbase)
   * [GetWarpaintColors](#getwarpaintcolors)
+* [Inventory Events](#inventory-events)
 * [Other](#other)
   * [GetPaperVersion](#getpaperversion)
 
@@ -75,6 +76,65 @@ ColorForm[] Function GetWarpaintColors(ActorBase akActorBase) global native
 - Usually, the color(s) returned will be slightly different from how the warpaint looks in-game: this is because the color that we end up seeing in-game may also get affected by the lightness/darkness of the warpaint texture and/or the face texture.
 - Does not check for RaceMenu overlays.
 - Included as of version 2.1.0.
+
+---
+
+## Inventory Events
+
+The following functions are helper functions for filter arguments of [new inventory events](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#inventory-events). These are solely meant to be used inside [`OnBatchItemsAdded`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsadded) and [`OnBatchItemsRemoved`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsremoved) events.
+
+### GetInventoryEventFilterIndices
+
+```papyrus
+int[] Function GetInventoryEventFilterIndices(Form[] akEventItems, Form akFilter) global native
+```
+
+- Given a list of base objects (the first parameter), and a filter (the second parameter), returns an array of indices of base objects that match the filter.
+- Meant to be used, in combination with the four functions below, inside [`OnBatchItemsAdded`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsadded) or[`OnBatchItemsRemoved`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsremoved) events.
+- The filter may either be the Form for an item, or a FormList, exactly as in [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference).
+- Included as of version 2.2.0.
+
+### UpdateInventoryEventFilterIndices
+
+```papyrus
+int[] Function UpdateInventoryEventFilterIndices(Form[] akEventItems, Form akFilter, int[] aiIndices) global native
+```
+
+- Given a list of base objects (the first parameter), a filter (the second parameter), and an array of indices, returns an updated array of indices of base objects that match the filter.
+- Meant to be used, in combination with the above function and the threefunctions below, inside [`OnBatchItemsAdded`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsadded) or[`OnBatchItemsRemoved`](https://github.com/DennisSoemers/PAPER/wiki/New-Papyrus-Events#onbatchitemsremoved) events.
+- The filter may either be the Form for an item, or a FormList, exactly as in [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference).
+- The `aiIndices` parameter should normally be an array of indices that was returned by a previous `GetInventoryEventFilterIndices()` or `UpdateInventoryEventFilterIndices()` call. This allows us to apply multiple filters in sequence, analogous to a combination of filters from multiple subsequent [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference) calls.
+- Included as of version 2.2.0.
+
+### ApplyInventoryEventFilterToForms
+
+```papyrus
+Form[] Function ApplyInventoryEventFilterToForms(int[] aiIndicesToKeep, Form[] akFormArray) global native
+```
+
+- Given a list of indices to keep (the first parameter) and a list of base objects that was originally passed into an event (the second argument), returns a new array that only keeps the Forms at indices in the list of indices to keep.
+- When `aiIndicesToKeep` is obtained using a call to `GetInventoryEventFilterIndices()`, optionally followed by a sequence of calls to `UpdateInventoryEventFilterIndices()`, and `akFormArray` is an array of Forms received in an event for batched item additions/removals, the returned array of Forms will only contain those that match the filters used to generate the array of indices.
+- Included as of version 2.2.0.
+
+### ApplyInventoryEventFilterToInts
+
+```papyrus
+int[] Function ApplyInventoryEventFilterToInts(int[] aiIndicesToKeep, int[] aiIntArray) global native
+```
+
+- Given a list of indices to keep (the first parameter) and a list of item counts / stack sizes that was originally passed into an event (the second argument), returns a new array that only keeps the item counts at indices in the list of indices to keep.
+- Usage similar to `ApplyInventoryEventFilterToForms`, except it filters an array of ints instead of an array of Forms.
+- Included as of version 2.2.0.
+
+### ApplyInventoryEventFilterToObjs
+
+```papyrus
+ObjectReference[] Function ApplyInventoryEventFilterToObjs(int[] aiIndicesToKeep, ObjectReference[] akObjArray) global native
+```
+
+- Given a list of indices to keep (the first parameter) and a list of ObjectReferences that was originally passed into an event (the second argument), returns a new array that only keeps the ObjectReferences at indices in the list of indices to keep.
+- Usage similar to `ApplyInventoryEventFilterToForms`, except it filters an array of ObjectReferences instead of an array of Forms.
+- Included as of version 2.2.0.
 
 ---
 
