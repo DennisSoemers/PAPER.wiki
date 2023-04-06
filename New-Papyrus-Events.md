@@ -8,6 +8,9 @@ New events exposed by this plugin are automatically called when appropriate. The
   * [OnSpellUnquipped](#onspellunequipped)
   * [OnShoutEquipped](#onshoutequipped)
   * [OnShoutUnquipped](#onshoutunequipped)
+* [Inventory Events](#inventory-events)
+  * [OnBatchItemsAdded](#onbatchitemsadded)
+  * [OnBatchItemsRemoved](#onbatchitemsremoved)
 
 ---
 
@@ -83,3 +86,46 @@ Event OnShoutUnequipped(Shout akShout, ObjectReference akReference)
 - This event triggers whenever the corresponding `ObjectReference` (typically `Actor`), which is also passed into the event as the second parameter, unequips a `Shout`.
 - The first parameter is the `Shout` that was unequipped.
 - Included as of version 2.0.0.
+
+---
+
+## Inventory Events
+
+The following events are related to items getting added to or removed from inventories.
+
+### OnBatchItemsAdded
+
+```papyrus
+Event OnBatchItemsAdded(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akSourceContainers)
+```
+
+- This event can be implemented in [ObjectReference](https://www.creationkit.com/index.php?title=ObjectReference_Script) scripts, or in [ActiveMagicEffect](https://www.creationkit.com/index.php?title=ActiveMagicEffect_Script) scripts (where the Active Magic Effect would be running on the target that gets hit) or [ReferenceAlias](https://www.creationkit.com/index.php?title=ReferenceAlias_Script) scripts (where the alias would be pointing to the target that gets hit).
+- This event triggers in similar situations as the regular game's [`OnItemAdded`](https://www.creationkit.com/index.php?title=OnItemAdded_-_ObjectReference), i.e. when items get added to an inventory/container. However, whereas the standard event always corresponds to a single item (or stack of items of the same type) being added, this new `OnBatchItemsAdded` event collects item additions that occur in an extremely short timespan (e.g., within a single frame), and puts them all together in a single Papyrus event call. 
+- Using this event instead of the regular `OnItemAdded` event can help to avoid stressing the game's scripting engine too much in cases where the player may take a huge number of items simultaneously (for example, during the *Diplomatic Immunity* quest, or when re-gaining their items after getting jailed).
+- The three arrays passed into this event always all three have the same length (equal to the number of items that were added: this will very often just be 1!).
+- `akBaseItems` is an array containing the base objects for the items that were added (analogous to the first `akBaseItem` parameter of `OnItemAdded`).
+- `aiItemCounts` is an array containing the counts (stack sizes) for every item that was added (analogous to the second `aiItemCount` parameter of `OnItemAdded`).
+- `akSourceContainers` is an array containing the source containers that the added items came from (analogous to the fourth `akSourceContainer` parameter of `OnItemAdded`).
+- Note that there is no analogous parameter for the third (`akItemReference`) parameter of `OnItemAdded`.
+- This event **partially** respects filters defined using [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference). If a batch of added items does not contain include any items that match the filters, the event will not run. However, if a batch of added items contains even just a single item that matches the filters, the event will be called and the **entire batch** will be passed into the event. 
+- Because, in practice, the vast majority of (potential) event calls are for only a single added item, **it is still very much worthwhile to use any appropriate filters**.
+- **Note**: for some NPCs (if they have a script with the event), it appears that the event can get called when the NPC first gets loaded (on game or cell load). I am not sure whether or not this also happens with the game's regular `OnItemAdded` event. Anyway, it is good to be aware of.
+- Included as of version 2.2.0.
+
+### OnBatchItemsRemoved
+
+```papyrus
+Event OnBatchItemsRemoved(Form[] akBaseItems, Int[] aiItemCounts, ObjectReference[] akDestContainers)
+```
+
+- This event can be implemented in [ObjectReference](https://www.creationkit.com/index.php?title=ObjectReference_Script) scripts, or in [ActiveMagicEffect](https://www.creationkit.com/index.php?title=ActiveMagicEffect_Script) scripts (where the Active Magic Effect would be running on the target that gets hit) or [ReferenceAlias](https://www.creationkit.com/index.php?title=ReferenceAlias_Script) scripts (where the alias would be pointing to the target that gets hit).
+- This event triggers in similar situations as the regular game's [`OnItemRemoved`](https://www.creationkit.com/index.php?title=OnItemRemoved_-_ObjectReference), i.e. when items get removed from an inventory/container. However, whereas the standard event always corresponds to a single item (or stack of items of the same type) being removed, this new `OnBatchItemsRemoved` event collects item removals that occur in an extremely short timespan (e.g., within a single frame), and puts them all together in a single Papyrus event call. 
+- Using this event instead of the regular `OnItemRemoved` event can help to avoid stressing the game's scripting engine too much in cases where the player may lose a huge number of items simultaneously (for example, during the *Diplomatic Immunity* quest, or when getting jailed).
+- The three arrays passed into this event always all three have the same length (equal to the number of items that were removed: this will very often just be 1!).
+- `akBaseItems` is an array containing the base objects for the items that were removed (analogous to the first `akBaseItem` parameter of `OnItemRemoved`).
+- `aiItemCounts` is an array containing the counts (stack sizes) for every item that was added (analogous to the second `aiItemCount` parameter of `OnItemRemoved`).
+- `akDestContainers` is an array containing the destination containers that the removed items went to (analogous to the fourth `akDestContainer` parameter of `OnItemRemoved`).
+- Note that there is no analogous parameter for the third (`akItemReference`) parameter of `OnItemRemoved`.
+- This event **partially** respects filters defined using [`AddInventoryEventFilter`](https://www.creationkit.com/index.php?title=AddInventoryEventFilter_-_ObjectReference). If a batch of removed items does not contain include any items that match the filters, the event will not run. However, if a batch of removed items contains even just a single item that matches the filters, the event will be called and the **entire batch** will be passed into the event. 
+- Because, in practice, the vast majority of (potential) event calls are for only a single removed item, **it is still very much worthwhile to use any appropriate filters**.
+- Included as of version 2.2.0.
